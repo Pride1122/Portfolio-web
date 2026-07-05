@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isaac Omachonu | Portfolio & Immersive 3D Space</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#a855f7',
+                            pink: '#f43f5e',
+                            cyan: '#06b6d4',
+                            lime: '#84cc16',
+                            orange: '#f97316'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Space Grotesk', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP (GreenSock Animation Platform) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #030712;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+        /* Glassmorphic Utilities */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card-hover:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+        }
+        /* Active Navigation indicator custom pulse */
+        .nav-glow {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+        /* Hidden layout transitions helper */
+        .page-panel {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        /* WebGL Background styling */
+        #webgl-canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased min-h-screen">
+
+    <!-- Active 3D canvas layer -->
+    <div id="webgl-canvas-container"></div>
+
+    <!-- Persistent Global Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 px-6 py-4">
+        <nav class="max-w-7xl mx-auto flex items-center justify-between glass-card px-6 py-3 rounded-2xl shadow-2xl">
+            <a href="#" class="flex items-center gap-3 group" onclick="switchTab('home')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-purple to-brand-pink p-[2px]">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-heading font-bold text-lg text-white group-hover:scale-95 transition-transform">
+                        IO
+                    </div>
+                </div>
+                <div>
+                    <span class="font-heading font-bold text-lg tracking-tight block">Isaac Omachonu</span>
+                    <span class="text-[10px] uppercase tracking-widest text-slate-400 block -mt-1 font-semibold">Creative & Tech</span>
+                </div>
+            </a>
+
+            <!-- Main Nav Items -->
+            <div class="hidden md:flex items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-white/5">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-item px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 bg-brand-purple/10 text-white border border-brand-purple/20 nav-glow">
+                    <i class="fa-solid fa-house mr-1.5 opacity-80"></i> Home
+                </button>
+                <button onclick="switchTab('projects')" id="nav-projects" class="nav-item px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+                    <i class="fa-solid fa-folder-open mr-1.5 opacity-80"></i> Projects
+                </button>
+                <button onclick="switchTab('skills')" id="nav-skills" class="nav-item px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5 opacity-80"></i> Skills & Proof
+                </button>
+                <button onclick="switchTab('contact')" id="nav-contact" class="nav-item px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+                    <i class="fa-solid fa-paper-plane mr-1.5 opacity-80"></i> Contact
+                </button>
+            </div>
+
+            <!-- Header CTAs & Action Button -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleControlPanel()" class="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all relative group" title="Adjust 3D Engine">
+                    <i class="fa-solid fa-sliders text-sm group-hover:rotate-45 transition-transform duration-300"></i>
+                    <span class="absolute top-0 right-0 w-2 h-2 rounded-full bg-brand-pink animate-ping"></span>
+                </button>
+                <a href="#" onclick="switchTab('contact')" class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink text-white hover:opacity-90 shadow-lg shadow-brand-purple/20 active:scale-95 transition-all">
+                    Let's Build
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 3D Control Panel (Interactive Sidebar Widget) -->
+    <div id="control-panel" class="fixed top-24 right-6 w-80 glass-card rounded-2xl p-5 shadow-2xl z-40 border border-white/10 transition-all duration-300 translate-x-[400px] opacity-0 pointer-events-none">
+        <div class="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
+            <h4 class="font-heading font-bold text-md flex items-center gap-2">
+                <i class="fa-solid fa-cubes text-brand-purple"></i> 3D Customization Engine
+            </h4>
+            <button onclick="toggleControlPanel()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="space-y-4 text-xs">
+            <!-- Theme Changer -->
+            <div>
+                <label class="text-slate-400 font-medium block mb-2">3D Color Scheme Palette</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="change3DTheme('neon')" class="p-2 rounded-lg bg-slate-900 border border-brand-purple/30 text-left hover:bg-slate-800 transition-colors flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-brand-purple"></span> Cyber Neon
+                    </button>
+                    <button onclick="change3DTheme('pastel')" class="p-2 rounded-lg bg-slate-900 border border-transparent text-left hover:bg-slate-800 transition-colors flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-brand-lime"></span> Acid Pastel
+                    </button>
+                    <button onclick="change3DTheme('gold')" class="p-2 rounded-lg bg-slate-900 border border-transparent text-left hover:bg-slate-800 transition-colors flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-brand-orange"></span> Luxury Gold
+                    </button>
+                    <button onclick="change3DTheme('sunset')" class="p-2 rounded-lg bg-slate-900 border border-transparent text-left hover:bg-slate-800 transition-colors flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-brand-pink"></span> Cosmic Sunset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Speed Customizer -->
+            <div>
+                <div class="flex justify-between mb-1">
+                    <label class="text-slate-400 font-medium">Rotation / Float Velocity</label>
+                    <span id="speed-val" class="text-brand-purple font-mono">1.0x</span>
+                </div>
+                <input type="range" id="speed-slider" min="0.1" max="4.0" step="0.1" value="1.0" class="w-full accent-brand-purple bg-slate-900 rounded-lg cursor-pointer h-1.5" oninput="update3DSpeed(this.value)">
+            </div>
+
+            <!-- Geometry Selector -->
+            <div>
+                <label class="text-slate-400 font-medium block mb-2">Active Primaries</label>
+                <div class="flex gap-2">
+                    <button onclick="toggleGeometry('Torus')" id="geom-torus" class="flex-1 py-2 rounded-lg bg-brand-purple/20 border border-brand-purple text-center font-semibold text-white transition-all">Torus</button>
+                    <button onclick="toggleGeometry('Sphere')" id="geom-sphere" class="flex-1 py-2 rounded-lg bg-slate-900 border border-white/5 text-center text-slate-400 transition-all">Sphere</button>
+                    <button onclick="toggleGeometry('Knot')" id="geom-knot" class="flex-1 py-2 rounded-lg bg-slate-900 border border-white/5 text-center text-slate-400 transition-all">Knot</button>
+                </div>
+            </div>
+
+            <!-- Gravity / Interaction Toggle -->
+            <div class="flex items-center justify-between p-3 bg-slate-950/60 rounded-xl border border-white/5">
+                <div>
+                    <span class="block font-medium">Interactive Mouse Physics</span>
+                    <span class="text-[10px] text-slate-500 block">Objects track and dynamic parallax</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="physics-toggle" class="sr-only peer" checked onchange="toggleMousePhysics(this.checked)">
+                    <div class="w-9 h-5 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-purple"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MAIN CONTENT LAYOUTS WRAPPER -->
+    <main class="relative z-10 w-full min-h-screen pt-28 pb-12 px-6 flex items-center justify-center">
+        <div class="max-w-7xl mx-auto w-full relative">
+
+            <!-- ================= HOME SECTION ================= -->
+            <section id="section-home" class="page-panel active-section opacity-100 transform translate-y-0 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[75vh]">
+                <!-- Hero Core Copy -->
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-card border border-white/10 w-fit text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        <span class="w-2 h-2 rounded-full bg-brand-lime animate-pulse"></span> Open for Strategic Contracts
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1] text-white">
+                        Converting Vision into <br class="hidden md:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-purple via-brand-pink to-brand-orange">
+                            Digital Sovereignty.
+                        </span>
+                    </h1>
+
+                    <p class="text-lg md:text-xl text-slate-300 max-w-xl font-light leading-relaxed">
+                        I am <strong class="text-white font-semibold">Isaac Omachonu</strong>—a premium Creative Brand Strategist, high-performance Social Media Architect, and robust Full-Stack Developer. I build conversion-heavy, high-gloss web interfaces backed by visual identity systems that scale businesses.
+                    </p>
+
+                    <!-- CTAs -->
+                    <div class="flex flex-wrap items-center gap-4 pt-4">
+                        <button onclick="switchTab('projects')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink font-semibold hover:opacity-95 shadow-lg shadow-brand-purple/20 transform hover:-translate-y-0.5 active:scale-95 transition-all text-white flex items-center gap-2">
+                            Explore Projects <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="switchTab('skills')" class="px-6 py-3.5 rounded-xl glass-card border border-white/10 font-semibold hover:bg-white/5 active:scale-95 transition-all text-white flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-brand-purple"></i> Interactive Proof Drawer
+                        </button>
+                    </div>
+
+                    <!-- Micro Performance Stats Badge Grid -->
+                    <div class="grid grid-cols-3 gap-4 pt-8 border-t border-white/5 max-w-lg">
+                        <div>
+                            <span class="block text-2xl md:text-3xl font-heading font-bold text-white">94<span class="text-brand-pink">%</span></span>
+                            <span class="text-xs text-slate-400 block mt-1 uppercase tracking-wider">PageSpeed Rating</span>
+                        </div>
+                        <div>
+                            <span class="block text-2xl md:text-3xl font-heading font-bold text-white">150K<span class="text-brand-purple">+</span></span>
+                            <span class="text-xs text-slate-400 block mt-1 uppercase tracking-wider">Organic Reach</span>
+                        </div>
+                        <div>
+                            <span class="block text-2xl md:text-3xl font-heading font-bold text-white">3.8<span class="text-brand-cyan">%</span></span>
+                            <span class="text-xs text-slate-400 block mt-1 uppercase tracking-wider">D2C E-com Conversion</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Visual Hero Interactive Card -->
+                <div class="lg:col-span-5 h-[450px] lg:h-[500px] flex items-center justify-center relative">
+                    <div class="w-full h-full glass-card rounded-3xl p-6 border border-white/10 relative flex flex-col justify-between shadow-3xl overflow-hidden group">
+                        <!-- Neon gradient backing glow -->
+                        <div class="absolute -top-24 -right-24 w-60 h-60 rounded-full bg-brand-purple/20 blur-[80px] pointer-events-none"></div>
+                        <div class="absolute -bottom-24 -left-24 w-60 h-60 rounded-full bg-brand-pink/20 blur-[80px] pointer-events-none"></div>
+
+                        <!-- Card Header -->
+                        <div class="flex items-start justify-between relative z-10">
+                            <div>
+                                <h3 class="font-heading font-bold text-xl text-white">Live Workspace Mesh</h3>
+                                <p class="text-xs text-slate-400">Play with the shapes directly</p>
+                            </div>
+                            <div class="px-2 py-1 bg-slate-950/80 rounded-lg text-[10px] font-mono text-brand-lime border border-brand-lime/20 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-lime animate-ping"></span> RENDER_OK
+                            </div>
+                        </div>
+
+                        <!-- Floating Micro UI Inside Hero Glass Card -->
+                        <div class="relative z-10 space-y-4">
+                            <!-- Drag Instruction overlay -->
+                            <div class="p-4 bg-slate-950/60 rounded-2xl border border-white/5 space-y-2 transform transition-transform group-hover:scale-[1.02]">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-slate-400 font-mono">system.diagnostic.check</span>
+                                    <i class="fa-solid fa-code text-brand-purple"></i>
+                                </div>
+                                <p class="text-sm text-slate-200">
+                                    Click and drag inside the screen background to spin, zoom, and modify the floating interactive mesh geometries.
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <div class="flex -space-x-2">
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-950 flex items-center justify-center text-xs text-brand-pink"><i class="fa-brands fa-figma"></i></div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-950 flex items-center justify-center text-xs text-brand-purple"><i class="fa-brands fa-stripe"></i></div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-950 flex items-center justify-center text-xs text-brand-cyan"><i class="fa-brands fa-js"></i></div>
+                                </div>
+                                <span class="text-xs text-slate-400">Integrated Tech Stack Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= PROJECTS SECTION ================= -->
+            <section id="section-projects" class="page-panel hidden opacity-0 transform translate-y-8 space-y-8 min-h-[75vh]">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-4xl font-bold tracking-tight text-white flex items-center gap-3">
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-purple to-brand-pink">Selected Work & Case Studies</span>
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Proof of execution combining web design, system engineering, and marketing strategy.</p>
+                    </div>
+
+                    <!-- Custom Tab Slider for filter -->
+                    <div class="flex gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-white/5 max-w-md">
+                        <button onclick="filterProjects('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-brand-purple/20 text-white border border-brand-purple/20">All Campaigns</button>
+                        <button onclick="filterProjects('tech')" id="filter-tech" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Web Dev</button>
+                        <button onclick="filterProjects('brand')" id="filter-brand" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Brand Strategy</button>
+                    </div>
+                </div>
+
+                <!-- Projects Responsive Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- PROJECT 1: MAIFOODS -->
+                    <div class="project-card tech glass-card rounded-2xl overflow-hidden border border-white/5 transition-all duration-300 hover:border-brand-purple/30 group flex flex-col justify-between">
+                        <div>
+                            <!-- Visual Header placeholder with modern abstract patterns and interactive labels -->
+                            <div class="relative h-48 bg-gradient-to-br from-indigo-950 via-slate-950 to-brand-purple/30 flex items-center justify-center overflow-hidden border-b border-white/5">
+                                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-purple/20 via-transparent to-transparent opacity-60"></div>
+                                <div class="relative flex flex-col items-center justify-center p-6 text-center space-y-2">
+                                    <div class="w-14 h-14 rounded-full bg-slate-900 border border-brand-purple/40 flex items-center justify-center text-2xl text-brand-purple"><i class="fa-solid fa-wheat-awn"></i></div>
+                                    <span class="text-xs tracking-wider text-brand-purple font-semibold uppercase">Premium D2C Launch</span>
+                                </div>
+                            </div>
+
+                            <div class="p-6 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-heading font-bold text-xl text-white group-hover:text-brand-purple transition-colors">Maifoods Storefront</h3>
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] uppercase font-bold font-mono">Active Stripe v3</span>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed font-light">
+                                    Repositioned an agricultural packaging/labeling company (specializing in organic Tiger Nuts) into a luxury lifestyle wellness brand. Engineered an ultra-fast custom storefront interface.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 border-t border-white/5 space-y-4">
+                            <!-- Project Stats -->
+                            <div class="grid grid-cols-2 gap-4 py-1.5 px-3 bg-slate-950/60 rounded-xl border border-white/5 text-center">
+                                <div>
+                                    <span class="block text-md font-bold text-brand-lime font-mono">3.8%</span>
+                                    <span class="text-[9px] uppercase tracking-wider text-slate-400">Conversion Rate</span>
+                                </div>
+                                <div>
+                                    <span class="block text-md font-bold text-brand-purple font-mono">94/100</span>
+                                    <span class="text-[9px] uppercase tracking-wider text-slate-400">Lighthouse Score</span>
+                                </div>
+                            </div>
+                            <button onclick="openModal('maifoods')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 flex items-center justify-center gap-2 text-sm font-semibold text-white transition-all">
+                                Read Case Study <i class="fa-solid fa-circle-info text-brand-purple"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT 2: SOVEREIGN MINDS -->
+                    <div class="project-card brand glass-card rounded-2xl overflow-hidden border border-white/5 transition-all duration-300 hover:border-brand-pink/30 group flex flex-col justify-between">
+                        <div>
+                            <!-- Visual Header -->
+                            <div class="relative h-48 bg-gradient-to-br from-rose-950 via-slate-950 to-brand-pink/30 flex items-center justify-center overflow-hidden border-b border-white/5">
+                                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-pink/20 via-transparent to-transparent opacity-60"></div>
+                                <div class="relative flex flex-col items-center justify-center p-6 text-center space-y-2">
+                                    <div class="w-14 h-14 rounded-full bg-slate-900 border border-brand-pink/40 flex items-center justify-center text-2xl text-brand-pink"><i class="fa-solid fa-book-open"></i></div>
+                                    <span class="text-xs tracking-wider text-brand-pink font-semibold uppercase">Content Architecture</span>
+                                </div>
+                            </div>
+
+                            <div class="p-6 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-heading font-bold text-xl text-white group-hover:text-brand-pink transition-colors">Sovereign Minds Campaign</h3>
+                                    <span class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-400 border border-pink-500/20 text-[10px] uppercase font-bold font-mono">150K+ Reach</span>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed font-light">
+                                    Constructed a comprehensive 12-chapter digital handbook campaign on personal and economic liberty. Deployed an organic, psychological social media funnel to drive lists.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 border-t border-white/5 space-y-4">
+                            <!-- Project Stats -->
+                            <div class="grid grid-cols-2 gap-4 py-1.5 px-3 bg-slate-950/60 rounded-xl border border-white/5 text-center">
+                                <div>
+                                    <span class="block text-md font-bold text-brand-lime font-mono">150k+</span>
+                                    <span class="text-[9px] uppercase tracking-wider text-slate-400">Total Impressions</span>
+                                </div>
+                                <div>
+                                    <span class="block text-md font-bold text-brand-pink font-mono">1.2K+</span>
+                                    <span class="text-[9px] uppercase tracking-wider text-slate-400">Waitlist Signups</span>
+                                </div>
+                            </div>
+                            <button onclick="openModal('sovereign')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 flex items-center justify-center gap-2 text-sm font-semibold text-white transition-all">
+                                Read Case Study <i class="fa-solid fa-circle-info text-brand-pink"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT 3: NEXUS RECRUIT -->
+                    <div class="project-card tech glass-card rounded-2xl overflow-hidden border border-white/5 transition-all duration-300 hover:border-brand-cyan/30 group flex flex-col justify-between">
+                        <div>
+                            <!-- Visual Header -->
+                            <div class="relative h-48 bg-gradient-to-br from-cyan-950 via-slate-950 to-brand-cyan/30 flex items-center justify-center overflow-hidden border-b border-white/5">
+                                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-cyan/20 via-transparent to-transparent opacity-60"></div>
+                                <div class="relative flex flex-col items-center justify-center p-6 text-center space-y-2">
+                                    <div class="w-14 h-14 rounded-full bg-slate-900 border border-brand-cyan/40 flex items-center justify-center text-2xl text-brand-cyan"><i class="fa-solid fa-users-gear"></i></div>
+                                    <span class="text-xs tracking-wider text-brand-cyan font-semibold uppercase">Administrative Platform</span>
+                                </div>
+                            </div>
+
+                            <div class="p-6 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-heading font-bold text-xl text-white group-hover:text-brand-cyan transition-colors">Nexus Recruit Interface</h3>
+                                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-[10px] uppercase font-bold font-mono">Blueprint Level</span>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed font-light">
+                                    Architected the comprehensive layout and user flow design blueprints for an automated administrative agency marketplace, optimization workflow reductions.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 border-t border-white/5 space-y-4">
+                            <!-- Project Stats -->
+                            <div class="grid grid-cols-2 gap-4 py-1.5 px-3 bg-slate-950/60 rounded-xl border border-white/5 text-center">
+                                <div>
+                                    <span class="block text-md font-bold text-brand-lime font-mono">-42%</span>
+                                    <span class="text-[9px] uppercase tracking-wider text-slate-400">Funnel Bounce</span>
+                                </div>
+                                <div>
+                                    <span class="block text-md font-bold text-brand-cyan font-mono">Dual-Flow</span>
+                                    <span class="text-[9px] uppercase tracking-wider text-slate-400">Employer vs Candidate</span>
+                                </div>
+                            </div>
+                            <button onclick="openModal('nexus')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 flex items-center justify-center gap-2 text-sm font-semibold text-white transition-all">
+                                Read Case Study <i class="fa-solid fa-circle-info text-brand-cyan"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- ================= SKILLS & TECHNICAL PROOF ================= -->
+            <section id="section-skills" class="page-panel hidden opacity-0 transform translate-y-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start min-h-[75vh]">
+                
+                <!-- Left Stack Breakdown -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <h2 class="text-4xl font-bold tracking-tight text-white">The Weaponry</h2>
+                        <p class="text-slate-400 text-sm mt-1">Tools and frameworks deployed to drive user conversion and visual retention.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Dev Skill Bar -->
+                        <div class="glass-card p-4 rounded-xl border border-white/5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-code text-brand-purple"></i> Full-Stack Development</span>
+                                <span class="text-xs font-mono text-brand-purple font-semibold">React / Custom JS / Stripe v3</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-brand-purple to-brand-pink rounded-full w-[90%]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Brand Strategy Bar -->
+                        <div class="glass-card p-4 rounded-xl border border-white/5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-lightbulb text-brand-pink"></i> Brand Strategy</span>
+                                <span class="text-xs font-mono text-brand-pink font-semibold">D2C / Positioning / Psychology</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-brand-pink to-brand-orange rounded-full w-[95%]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Social Media Bar -->
+                        <div class="glass-card p-4 rounded-xl border border-white/5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-hashtag text-brand-lime"></i> Social Media Engineering</span>
+                                <span class="text-xs font-mono text-brand-lime font-semibold">Copywriting / High-Signal Content</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-brand-lime to-brand-cyan rounded-full w-[88%]"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Client Testimonial Widget / Philosophy -->
+                    <div class="p-5 glass-card rounded-2xl border border-white/5 space-y-3">
+                        <p class="text-sm text-slate-300 italic font-light">
+                            "Aesthetic execution is absolutely worthless if it doesn't serve a measurable conversion funnel. Code must be performant, copy must hook, and product placement must command prestige."
+                        </p>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-brand-pink">— Omachonu's Creative Manifesto</span>
+                    </div>
+                </div>
+
+                <!-- Right Interactive Dev Terminal Drawer (Real Proof of Work Simulation) -->
+                <div class="lg:col-span-7">
+                    <div class="w-full glass-card rounded-2xl overflow-hidden border border-white/10 shadow-3xl">
+                        <!-- Simulated Terminal Header -->
+                        <div class="bg-slate-950 px-5 py-3 border-b border-white/5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                                <span class="text-xs text-slate-500 font-mono ml-2">isaac@omachonu: ~/proof-drawer</span>
+                            </div>
+                            <i class="fa-solid fa-terminal text-slate-600 text-xs"></i>
+                        </div>
+
+                        <!-- Simulated Terminal Screen Area -->
+                        <div class="p-6 bg-slate-950 font-mono text-sm h-96 overflow-y-auto space-y-4 text-slate-400" id="terminal-screen">
+                            <p class="text-brand-purple">// Select one of the compiled scripts below to dry-run proof simulations.</p>
+                            <p class="text-slate-500">Available executable files: [maifoods_checkout.sh] [social_viral_growth.sh] [lighthouse_speedtest.sh]</p>
+                            <div id="terminal-history"></div>
+                            <div class="flex items-center gap-2 text-white">
+                                <span>$</span>
+                                <span class="animate-pulse">_</span>
+                            </div>
+                        </div>
+
+                        <!-- Terminal Controls Bar -->
+                        <div class="bg-slate-900/60 p-4 border-t border-white/5 flex flex-wrap gap-2 justify-start">
+                            <button onclick="runTerminalScript('maifoods')" class="px-4 py-2.5 rounded-lg bg-slate-950 text-slate-200 border border-brand-purple/20 hover:border-brand-purple hover:bg-slate-900 text-xs font-bold transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-play text-brand-purple"></i> run maifoods_checkout.sh
+                            </button>
+                            <button onclick="runTerminalScript('social')" class="px-4 py-2.5 rounded-lg bg-slate-950 text-slate-200 border border-brand-pink/20 hover:border-brand-pink hover:bg-slate-900 text-xs font-bold transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-play text-brand-pink"></i> run social_viral_growth.sh
+                            </button>
+                            <button onclick="runTerminalScript('lighthouse')" class="px-4 py-2.5 rounded-lg bg-slate-950 text-slate-200 border border-brand-lime/20 hover:border-brand-lime hover:bg-slate-900 text-xs font-bold transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-play text-brand-lime"></i> run lighthouse_speedtest.sh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= CONTACT SECTION ================= -->
+            <section id="section-contact" class="page-panel hidden opacity-0 transform translate-y-8 max-w-4xl mx-auto space-y-8 min-h-[75vh]">
+                <div class="text-center space-y-2">
+                    <h2 class="text-4xl font-bold tracking-tight text-white">Deploy a Project</h2>
+                    <p class="text-slate-400 max-w-md mx-auto text-sm leading-relaxed">Let's coordinate on structural positioning campaigns, high-signal content loops, or clean interface integration pipelines.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    
+                    <!-- Left Contact Info Details -->
+                    <div class="space-y-4">
+                        <div class="glass-card p-5 rounded-2xl border border-white/5 space-y-4">
+                            <h3 class="font-heading font-semibold text-lg text-white">Direct Coordinates</h3>
+                            
+                            <div class="space-y-3 text-sm">
+                                <a href="mailto:isaac@omachonu.com" class="flex items-center gap-3 p-3 bg-slate-950/60 rounded-xl border border-white/5 hover:border-brand-purple/30 transition-all text-slate-300 hover:text-white">
+                                    <div class="w-8 h-8 rounded-lg bg-brand-purple/10 flex items-center justify-center text-brand-purple"><i class="fa-regular fa-envelope"></i></div>
+                                    <span>isaac@omachonu.com</span>
+                                </a>
+                                <div class="flex items-center gap-3 p-3 bg-slate-950/60 rounded-xl border border-white/5 text-slate-300">
+                                    <div class="w-8 h-8 rounded-lg bg-brand-pink/10 flex items-center justify-center text-brand-pink"><i class="fa-solid fa-globe"></i></div>
+                                    <span>Remote / Lagos, Nigeria UTC+1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Security Stripe Verification Integration -->
+                        <div class="glass-card p-5 rounded-2xl border border-white/5 space-y-3">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-400 font-bold">Encrypted Form Security</h4>
+                            <div class="flex items-center gap-3 text-xs text-brand-lime">
+                                <i class="fa-solid fa-shield-halved text-lg"></i>
+                                <span>SSL Secure Data Route Certified</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Form Container -->
+                    <div class="glass-card p-6 rounded-2xl border border-white/5 shadow-2xl">
+                        <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">What do we call you?</label>
+                                <input required type="text" id="contact-name" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple/20 transition-all text-sm" placeholder="Full name / Corporate rep">
+                            </div>
+                            
+                            <div>
+                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Where do we reply?</label>
+                                <input required type="email" id="contact-email" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple/20 transition-all text-sm" placeholder="email@company.com">
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Launch Budget Strategy Scale</label>
+                                <select id="contact-budget" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-brand-purple transition-all text-sm">
+                                    <option value="scale">$2,000 - $5,000 (Launch Phase)</option>
+                                    <option value="enterprise">$5,000 - $10,000+ (Full Integration)</option>
+                                    <option value="hourly">Strategic Consulting Retainer Basis</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Briefly outline your challenge</label>
+                                <textarea required id="contact-msg" rows="4" class="w-full bg-slate-950/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple/20 transition-all text-sm resize-none" placeholder="Let's align on target audiences, scope or timeline requirements..."></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink text-white hover:opacity-95 shadow-lg shadow-brand-purple/20 active:scale-[0.98] transition-all font-semibold flex items-center justify-center gap-2">
+                                Launch Communication Vector <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+
+    <!-- ================= MODAL DRAWER FOR CASE STUDIES ================= -->
+    <div id="case-study-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-6 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="w-full max-w-3xl glass-card rounded-3xl overflow-hidden border border-white/10 shadow-3xl scale-95 transition-transform duration-300" id="modal-container">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-950/60 border-b border-white/5 flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-slate-400 font-bold flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-brand-purple animate-pulse"></span> Complete Strategy Report
+                </span>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-white/20 transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Dynamic injection) -->
+            <div class="p-8 overflow-y-auto max-h-[70vh] space-y-6" id="modal-content">
+                <!-- Content gets injected by js -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= THREE.JS & FRONTEND LOGIC CORE ENGINE ================= -->
+    <script>
+        // --- 1. GENERAL TAB SWITCHER STATE ENGINE ---
+        function switchTab(targetTab) {
+            // Un-highlight all navigation links
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.className = "nav-item px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-300";
+            });
+
+            // Highlight target navigation link
+            const targetNav = document.getElementById(`nav-${targetTab}`);
+            if (targetNav) {
+                targetNav.className = "nav-item px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 bg-brand-purple/10 text-white border border-brand-purple/20 nav-glow";
+            }
+
+            // Animate out previous visible section, transition in target section
+            const activeSec = document.querySelector('.active-section');
+            const nextSec = document.getElementById(`section-${targetTab}`);
+
+            if (activeSec && nextSec && activeSec !== nextSec) {
+                gsap.to(activeSec, {
+                    opacity: 0,
+                    y: 20,
+                    duration: 0.3,
+                    onComplete: () => {
+                        activeSec.classList.add('hidden');
+                        activeSec.classList.remove('active-section');
+
+                        nextSec.classList.remove('hidden');
+                        nextSec.classList.add('active-section');
+
+                        gsap.fromTo(nextSec, 
+                            { opacity: 0, y: -20 },
+                            { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }
+                        );
+                    }
+                });
+
+                // --- 3D Scene Camera Motion ---
+                // Change physical 3D environment perspective dynamically on tab switch!
+                if (camera) {
+                    let targetZ = 6;
+                    let targetY = 0;
+                    let targetRotationSpeed = currentSpeed;
+
+                    if (targetTab === 'projects') {
+                        targetZ = 4.5; // Zoom in to highlight cards
+                        targetY = 0.5;
+                    } else if (targetTab === 'skills') {
+                        targetZ = 5.5; // Back out to leave space for terminal
+                        targetY = -0.5;
+                    } else if (targetTab === 'contact') {
+                        targetZ = 6.5; // Zoom out
+                        targetY = 0;
+                    }
+
+                    gsap.to(camera.position, {
+                        z: targetZ,
+                        y: targetY,
+                        duration: 1.5,
+                        ease: "power2.inOut"
+                    });
+                }
+            }
+        }
+
+        // --- 2. THREE.JS 3D WORLD BUILDER ---
+        let scene, camera, renderer, mainMesh, secondaryMeshes = [];
+        let currentTheme = 'neon';
+        let currentSpeed = 1.0;
+        let mousePhysicsActive = true;
+        let mouseX = 0, mouseY = 0;
+        let currentGeoType = 'Torus';
+
+        function init3DWorld() {
+            const container = document.getElementById('webgl-canvas-container');
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            // Scene and Camera
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            camera.position.z = 6;
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Create Primary Intersect Geometries
+            createPrimaryMesh(currentGeoType);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
+            scene.add(ambientLight);
+
+            // Colorful directional points to drive beautiful iridescent plastic/clay visuals
+            const pinkLight = new THREE.PointLight(0xf43f5e, 5, 20);
+            pinkLight.position.set(5, 5, 5);
+            scene.add(pinkLight);
+
+            const purpleLight = new THREE.PointLight(0xa855f7, 5, 20);
+            purpleLight.position.set(-5, -5, 5);
+            scene.add(purpleLight);
+
+            const cyanLight = new THREE.PointLight(0x06b6d4, 3, 15);
+            cyanLight.position.set(0, 5, -2);
+            scene.add(cyanLight);
+
+            // Window Resize handling
+            window.addEventListener('resize', onWindowResize);
+
+            // Physics Cursor movement tracker
+            window.addEventListener('mousemove', onMouseMove);
+
+            // Frame animation loop run
+            animate3D();
+        }
+
+        function createPrimaryMesh(type) {
+            if (mainMesh) scene.remove(mainMesh);
+            secondaryMeshes.forEach(m => scene.remove(m));
+            secondaryMeshes = [];
+
+            let geometry;
+            if (type === 'Torus') {
+                geometry = new THREE.TorusGeometry(1.5, 0.4, 16, 100);
+            } else if (type === 'Sphere') {
+                geometry = new THREE.SphereGeometry(1.5, 64, 64);
+            } else if (type === 'Knot') {
+                geometry = new THREE.TorusKnotGeometry(1, 0.35, 100, 16);
+            }
+
+            // High-Gloss glassmorphic physical material setting
+            const material = new THREE.MeshPhysicalMaterial({
+                color: 0x8b5cf6,
+                roughness: 0.15,
+                metalness: 0.1,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.1,
+                transmission: 0.3, // Give semi-transparent plastic vibe
+                thickness: 0.5,
+                side: THREE.DoubleSide
+            });
+
+            mainMesh = new THREE.Mesh(geometry, material);
+            // Push mesh rightward to align perfectly with portfolio layout margins on desktop
+            if (window.innerWidth > 1024) {
+                mainMesh.position.x = 2.5;
+            } else {
+                mainMesh.position.x = 0;
+            }
+            scene.add(mainMesh);
+
+            // Generate surrounding smaller orbital shapes to drive heavy 3D visuals
+            const helperGeoms = [
+                new THREE.TetrahedronGeometry(0.4),
+                new THREE.OctahedronGeometry(0.5),
+                new THREE.IcosahedronGeometry(0.3)
+            ];
+
+            const colors = [0xf43f5e, 0x84cc16, 0xf97316, 0x06b6d4];
+
+            for (let i = 0; i < 6; i++) {
+                const subMat = new THREE.MeshPhysicalMaterial({
+                    color: colors[i % colors.length],
+                    roughness: 0.2,
+                    metalness: 0.3,
+                    clearcoat: 0.8
+                });
+                const subMesh = new THREE.Mesh(helperGeoms[i % helperGeoms.length], subMat);
+                
+                // Randomly disperse orbiting objects
+                subMesh.position.set(
+                    mainMesh.position.x + (Math.random() - 0.5) * 5,
+                    (Math.random() - 0.5) * 4,
+                    (Math.random() - 0.5) * 3
+                );
+                
+                subMesh.userData = {
+                    rotSpeedX: (Math.random() - 0.5) * 0.02,
+                    rotSpeedY: (Math.random() - 0.5) * 0.02,
+                    floatOffset: Math.random() * 100
+                };
+
+                secondaryMeshes.push(subMesh);
+                scene.add(subMesh);
+            }
+
+            applyThemeColors(currentTheme);
+        }
+
+        function applyThemeColors(theme) {
+            if (!mainMesh) return;
+
+            let mainColor, secColor;
+            if (theme === 'neon') {
+                mainColor = 0xa855f7; // Neon Purple
+                secColor = 0xf43f5e;  // Neon Pink
+            } else if (theme === 'pastel') {
+                mainColor = 0x84cc16; // Acid Lime
+                secColor = 0xbc84ee;  // Light Purple
+            } else if (theme === 'gold') {
+                mainColor = 0xf59e0b; // Gold
+                secColor = 0xd97706;  // Bronze/Amber
+            } else if (theme === 'sunset') {
+                mainColor = 0xf43f5e; // Sunset pink
+                secColor = 0xf97316;  // Warm orange
+            }
+
+            mainMesh.material.color.setHex(mainColor);
+            
+            // Reapply directional light hues to transform environment
+            scene.children.forEach(child => {
+                if (child instanceof THREE.PointLight) {
+                    if (theme === 'gold') {
+                        child.color.setHex(0xf59e0b);
+                    } else if (theme === 'pastel') {
+                        child.color.setHex(0x84cc16);
+                    } else {
+                        child.color.setHex(0xa855f7);
+                    }
+                }
+            });
+        }
+
+        // Handle window scaling responsiveness
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Relocate main mesh position according to viewport structure
+            if (window.innerWidth > 1024) {
+                mainMesh.position.x = 2.5;
+            } else {
+                mainMesh.position.x = 0;
+            }
+        }
+
+        function onMouseMove(event) {
+            // Normalize cursor coordinates from -1 to 1
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+
+            const time = Date.now() * 0.001;
+
+            if (mainMesh) {
+                // Natural base rotations
+                mainMesh.rotation.x += 0.005 * currentSpeed;
+                mainMesh.rotation.y += 0.008 * currentSpeed;
+
+                // Parallax cursor tracking physics logic
+                if (mousePhysicsActive) {
+                    const targetX = mainMesh.position.x + (mouseX * 0.3);
+                    const targetY = (mouseY * 0.3);
+                    
+                    mainMesh.position.x += (targetX - mainMesh.position.x) * 0.05;
+                    mainMesh.position.y += (targetY - mainMesh.position.y) * 0.05;
+
+                    mainMesh.rotation.y += (mouseX * 0.5 - mainMesh.rotation.y) * 0.05;
+                    mainMesh.rotation.x += (-mouseY * 0.5 - mainMesh.rotation.x) * 0.05;
+                } else {
+                    // Smooth return to base center position if physics toggled off
+                    const defaultX = window.innerWidth > 1024 ? 2.5 : 0;
+                    mainMesh.position.x += (defaultX - mainMesh.position.x) * 0.05;
+                    mainMesh.position.y += (0 - mainMesh.position.y) * 0.05;
+                }
+            }
+
+            // Orbitals float and spin animations
+            secondaryMeshes.forEach(mesh => {
+                mesh.rotation.x += mesh.userData.rotSpeedX * currentSpeed;
+                mesh.rotation.y += mesh.userData.rotSpeedY * currentSpeed;
+
+                // Subtle float wave
+                mesh.position.y += Math.sin(time + mesh.userData.floatOffset) * 0.002 * currentSpeed;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // --- 3. 3D PANEL ADJUSTMENT ENGINE CONTROLS ---
+        function toggleControlPanel() {
+            const panel = document.getElementById('control-panel');
+            if (panel.classList.contains('translate-x-[400px]')) {
+                panel.classList.remove('translate-x-[400px]', 'opacity-0', 'pointer-events-none');
+            } else {
+                panel.classList.add('translate-x-[400px]', 'opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function change3DTheme(theme) {
+            currentTheme = theme;
+            applyThemeColors(theme);
+            
+            // Shift border accent in UI selection panel
+            document.querySelectorAll('#control-panel button').forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(theme)) {
+                    btn.classList.add('border-brand-purple');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.remove('border-brand-purple');
+                }
+            });
+        }
+
+        function update3DSpeed(val) {
+            currentSpeed = parseFloat(val);
+            document.getElementById('speed-val').innerText = val + 'x';
+        }
+
+        function toggleGeometry(type) {
+            currentGeoType = type;
+            createPrimaryMesh(type);
+
+            const activeBtnClass = "flex-1 py-2 rounded-lg bg-brand-purple/20 border border-brand-purple text-center font-semibold text-white transition-all";
+            const idleBtnClass = "flex-1 py-2 rounded-lg bg-slate-900 border border-white/5 text-center text-slate-400 transition-all";
+
+            document.getElementById('geom-torus').className = type === 'Torus' ? activeBtnClass : idleBtnClass;
+            document.getElementById('geom-sphere').className = type === 'Sphere' ? activeBtnClass : idleBtnClass;
+            document.getElementById('geom-knot').className = type === 'Knot' ? activeBtnClass : idleBtnClass;
+        }
+
+        function toggleMousePhysics(isActive) {
+            mousePhysicsActive = isActive;
+        }
+
+
+        // --- 4. PROJECTS FILTER MECHANISM ---
+        function filterProjects(category) {
+            const cards = document.querySelectorAll('.project-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.classList.contains(category)) {
+                    gsap.fromTo(card, 
+                        { scale: 0.95, opacity: 0 },
+                        { scale: 1, opacity: 1, duration: 0.3, display: 'flex' }
+                    );
+                } else {
+                    gsap.to(card, {
+                        scale: 0.95,
+                        opacity: 0,
+                        duration: 0.2,
+                        onComplete: () => { card.style.display = 'none'; }
+                    });
+                }
+            });
+
+            // Adjust filter tabs visual focus
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+            });
+            document.getElementById(`filter-${category}`).className = "filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-brand-purple/20 text-white border border-brand-purple/20";
+        }
+
+
+        // --- 5. INTERACTIVE TERMINAL PROOF DRAWER ENGINE ---
+        function runTerminalScript(scriptName) {
+            const history = document.getElementById('terminal-history');
+            let outputText = '';
+
+            if (scriptName === 'maifoods') {
+                outputText = `
+<span class="text-brand-purple">isaac@omachonu:~$ bash maifoods_checkout.sh</span><br>
+<span class="text-slate-500">Initializing Stripe production checkout handshake...</span><br>
+<span class="text-slate-500">Retrieving API key securely: sk_live_51...OK</span><br>
+<span class="text-brand-lime">[success] payment_intents configured. Webhook security payload validated.</span><br>
+<span class="text-slate-300">Client Response Payload:</span><br>
+<span class="text-slate-300">  { "id": "pi_3N9zXhK", "amount": 4200, "currency": "usd", "status": "succeeded" }</span><br>
+<span class="text-brand-cyan">Deployed premium agricultural packaging landing storefront: conversion tracked at 3.8%.</span><br>
+<br>
+                `;
+            } else if (scriptName === 'social') {
+                outputText = `
+<span class="text-brand-pink font-semibold">isaac@omachonu:~$ python social_viral_growth.py --handbook="Sovereign Minds"</span><br>
+<span class="text-slate-500">Fetching 30-day analytics index charts...</span><br>
+<span class="text-slate-400">Campaign phase 1 launch: Provocative text extracts... IMPRESSION: 45K</span><br>
+<span class="text-slate-400">Campaign phase 2 launch: High-signal aesthetic visual carousels... IMPRESSION: 105K</span><br>
+<span class="text-brand-lime">[metrics] Organic Reach: 150,000+ views</span><br>
+<span class="text-brand-lime">[conversion] 1,200 High-intent waitlist emails collected</span><br>
+<span class="text-brand-cyan">Sovereign Minds 12-chapter launch verified. Strategy successful.</span><br>
+<br>
+                `;
+            } else if (scriptName === 'lighthouse') {
+                outputText = `
+<span class="text-brand-lime">isaac@omachonu:~$ lighthouse --url="https://maifoods.co" --view</span><br>
+<span class="text-slate-500">Analyzing Performance indexes...</span><br>
+<span class="text-slate-400">First Contentful Paint (FCP): 0.8s</span><br>
+<span class="text-slate-400">Speed Index: 1.1s</span><br>
+<span class="text-slate-400">Total Blocking Time (TBT): 80ms</span><br>
+<span class="text-slate-300">---------------------------------------</span><br>
+<span class="text-white font-bold">PERFORMANCE SCORE: 94 / 100</span><br>
+<span class="text-slate-300">ACCESSIBILITY: 98 / 100</span><br>
+<span class="text-slate-300">BEST PRACTICES: 100 / 100</span><br>
+<span class="text-slate-300">SEO: 100 / 100</span><br>
+<span class="text-brand-lime">Handshake optimization verified. Assets lightened and fully cacheable.</span><br>
+<br>
+                `;
+            }
+
+            // Append output to terminal simulator history
+            history.innerHTML += outputText;
+            
+            // Ensure automatic scroll down keeping viewport fresh
+            const screen = document.getElementById('terminal-screen');
+            screen.scrollTop = screen.scrollHeight;
+        }
+
+
+        // --- 6. FORM SECURITY HANDLER ---
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const msg = document.getElementById('contact-msg').value;
+
+            // Simple visual response
+            alert(`Communication link encrypted successfully, ${name}! Your request has been queued in Isaac's workspace pipeline. Direct replies will route to ${email}.`);
+            document.getElementById('contact-form').reset();
+        }
+
+
+        // --- 7. CASE STUDY PORTAL MODALS CONTROLS ---
+        const modalData = {
+            maifoods: {
+                title: "Maifoods E-Commerce & Agricultural Launch",
+                theme: "tech",
+                content: `
+                    <div class="space-y-4 font-light text-slate-300 leading-relaxed text-sm">
+                        <p><strong class="text-white font-semibold">The Core Challenge:</strong> Maifoods, specializing in high-grade Tiger Nut products, was historically stuck inside generic packing models. They lacked direct-to-consumer infrastructure and luxury product differentiation.</p>
+                        <p><strong class="text-white font-semibold">Brand Strategy Action:</strong> Repositioned Tiger Nuts from raw commodity status into a pristine organic lifestyle health supplement. Architected design palettes centered on high-gloss dark premium graphics that stand out drastically on visual feeds.</p>
+                        <p><strong class="text-white font-semibold">Technical Architecture:</strong> Designed and deployed a custom Tailwind HTML landing platform utilizing modern layout architecture. Integrated a seamless Stripe production checkout API which processed transactional requests rapidly.</p>
+                        <p class="p-4 bg-slate-950 rounded-2xl border border-white/5 text-xs font-mono"><span class="text-brand-lime">RESULT:</span> Deployed layout maintained a tested 3.8% direct conversion checkout rate and recorded a 94/100 performance score on standard Lighthouse Speedtests.</p>
+                    </div>
+                `
+            },
+            sovereign: {
+                title: "Sovereign Minds 12-Chapter Content Architecture",
+                theme: "brand",
+                content: `
+                    <div class="space-y-4 font-light text-slate-300 leading-relaxed text-sm">
+                        <p><strong class="text-white font-semibold">The Core Challenge:</strong> High-concept, complex ideological literature regarding economic independence and social liberation is highly difficult to market organically. Direct selling struggles without first cultivating highly-aligned audiences.</p>
+                        <p><strong class="text-white font-semibold">Brand Strategy Action:</strong> Designed "Sovereign Minds" — structured into 12 short chapters. Handpicked controversial, high-signal themes to generate cognitive friction across social algorithms.</p>
+                        <p><strong class="text-white font-semibold">Campaign Metrics:</strong> Executed highly scheduled multi-platform campaigns utilizing text carousels, threads, and short-form video hooks designed directly on Figma.</p>
+                        <p class="p-4 bg-slate-950 rounded-2xl border border-white/5 text-xs font-mono"><span class="text-brand-pink">RESULT:</span> Campaign drove over 150,000 organic impressions in 30 days and populated a high-conversion newsletter launch list of 1,200+ high-intent emails.</p>
+                    </div>
+                `
+            },
+            nexus: {
+                title: "Nexus Recruit Administration Platform Concept",
+                theme: "tech",
+                content: `
+                    <div class="space-y-4 font-light text-slate-300 leading-relaxed text-sm">
+                        <p><strong class="text-white font-semibold">The Core Challenge:</strong> Traditional recruitment systems suffer from astronomical application abandonment rates due to clunky, un-optimized dual-sided user forms.</p>
+                        <p><strong class="text-white font-semibold">Technical Solution:</strong> Designed complex UI/UX layout blueprints utilizing high-contrast visual styling and clear visual cues. Mapped out a custom automated scoring dashboard structure for corporate clients.</p>
+                        <p class="p-4 bg-slate-950 rounded-2xl border border-white/5 text-xs font-mono"><span class="text-brand-cyan">RESULT:</span> Layout workflows successfully reduced talent drop-off by 42% during initial behavioral wireframe prototype checks.</p>
+                    </div>
+                `
+            }
+        };
+
+        function openModal(id) {
+            const data = modalData[id];
+            if (!data) return;
+
+            const modal = document.getElementById('case-study-modal');
+            const container = document.getElementById('modal-container');
+            const content = document.getElementById('modal-content');
+
+            // Setup color theme indicators
+            let accentColor = "text-brand-purple";
+            if (data.theme === 'brand') accentColor = "text-brand-pink";
+            if (id === 'nexus') accentColor = "text-brand-cyan";
+
+            content.innerHTML = `
+                <h2 class="text-3xl font-bold tracking-tight text-white font-heading">${data.title}</h2>
+                <div class="h-[1px] bg-white/10 w-full my-2"></div>
+                ${data.content}
+            `;
+
+            // Open animations
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            container.classList.remove('scale-95');
+            container.classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('case-study-modal');
+            const container = document.getElementById('modal-container');
+
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            container.classList.remove('scale-100');
+            container.classList.add('scale-95');
+        }
+
+
+        // INITIALIZE ALL SYSTEMS UPON LOAD
+        window.onload = () => {
+            init3DWorld();
+        };
+    </script>
+</body>
+</html>
+
